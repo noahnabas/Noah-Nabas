@@ -1,0 +1,297 @@
+--====================================
+-- CLIMB STAIRCASE FOR BRAINROT
+-- Credits: Noah Nabas
+-- YouTube: https://www.youtube.com/@Noahnabas
+--====================================
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local rs = game:GetService("ReplicatedStorage")
+local ws = game:GetService("Workspace")
+local UIS = game:GetService("UserInputService")
+local Events = rs:WaitForChild("Events")
+
+--------------------------------------------------
+-- TOGGLES
+local autoMoney = false
+local autoUpgrade = false
+local autoSpeed = false
+local autoCarry = false
+local autoDestroy = false
+local autoPickup = false
+
+--------------------------------------------------
+-- FUNCTION COPY TO CLIPBOARD
+local function copyLink()
+	if setclipboard then
+		setclipboard("https://www.youtube.com/@Noahnabas")
+	end
+end
+
+--------------------------------------------------
+-- GUI 1 AUTO PANEL
+local gui1 = Instance.new("ScreenGui", game.CoreGui)
+gui1.Name = "AutoGUI"
+
+local frame1 = Instance.new("Frame", gui1)
+frame1.Size = UDim2.new(0,200,0,300)
+frame1.Position = UDim2.new(0,10,0.2,0)
+frame1.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame1.Active = true
+frame1.Draggable = true
+
+-- SCROLL
+local scroll1 = Instance.new("ScrollingFrame", frame1)
+scroll1.Size = UDim2.new(1,0,1,0)
+scroll1.CanvasSize = UDim2.new(0,0,0,500)
+scroll1.ScrollBarThickness = 4
+scroll1.BackgroundTransparency = 1
+
+local title1 = Instance.new("TextLabel", scroll1)
+title1.Size = UDim2.new(1,0,0,30)
+title1.Text = "CLIMB STAIRCASE GUI"
+title1.TextColor3 = Color3.new(1,1,1)
+title1.BackgroundTransparency = 1
+
+local y = 30
+local function makeBtn(txt)
+	local b = Instance.new("TextButton", scroll1)
+	b.Size = UDim2.new(1,-10,0,28)
+	b.Position = UDim2.new(0,5,0,y)
+	b.Text = txt
+	b.BackgroundColor3 = Color3.fromRGB(50,50,50)
+	b.TextColor3 = Color3.new(1,1,1)
+	y = y + 32
+	return b
+end
+
+local function toggle(btn,state,name)
+	btn.Text = name..": "..(state and "ON" or "OFF")
+	btn.BackgroundColor3 = state and Color3.fromRGB(0,150,0) or Color3.fromRGB(50,50,50)
+end
+
+local MoneyBtn = makeBtn("Auto Money: OFF")
+local UpgradeBtn = makeBtn("Auto Upgrade Slots: OFF")
+local SpeedBtn = makeBtn("Auto Speed: OFF")
+local CarryBtn = makeBtn("Auto Carry: OFF")
+local DestroyBtn = makeBtn("Auto Destroy Drops: OFF")
+local PickupBtn = makeBtn("Auto Pickup: OFF")
+local CopyBtn = makeBtn("COPY YOUTUBE LINK")
+
+--------------------------------------------------
+MoneyBtn.MouseButton1Click:Connect(function()
+	autoMoney = not autoMoney
+	toggle(MoneyBtn, autoMoney, "Auto Money")
+end)
+
+UpgradeBtn.MouseButton1Click:Connect(function()
+	autoUpgrade = not autoUpgrade
+	toggle(UpgradeBtn, autoUpgrade, "Auto Upgrade Slots")
+end)
+
+SpeedBtn.MouseButton1Click:Connect(function()
+	autoSpeed = not autoSpeed
+	toggle(SpeedBtn, autoSpeed, "Auto Speed")
+end)
+
+CarryBtn.MouseButton1Click:Connect(function()
+	autoCarry = not autoCarry
+	toggle(CarryBtn, autoCarry, "Auto Carry")
+end)
+
+DestroyBtn.MouseButton1Click:Connect(function()
+	autoDestroy = not autoDestroy
+	toggle(DestroyBtn, autoDestroy, "Auto Destroy Drops")
+end)
+
+PickupBtn.MouseButton1Click:Connect(function()
+	autoPickup = not autoPickup
+	toggle(PickupBtn, autoPickup, "Auto Pickup")
+end)
+
+CopyBtn.MouseButton1Click:Connect(copyLink)
+
+--------------------------------------------------
+-- AUTO LOOPS
+
+-- Auto Money
+task.spawn(function()
+	while true do
+		if autoMoney then
+			pcall(function()
+				Events.CollectAllMoney:FireServer()
+			end)
+		end
+		task.wait(1)
+	end
+end)
+
+-- Auto Upgrade Floors & Slots
+task.spawn(function()
+	while true do
+		if autoUpgrade then
+			for floor=1,4 do
+				for slot=1,10 do
+					pcall(function()
+						Events.RequestSlotUpgrade:FireServer("Floor"..floor,"Slot"..slot)
+					end)
+					task.wait(0.15)
+				end
+			end
+		end
+		task.wait(2)
+	end
+end)
+
+-- Auto Speed
+task.spawn(function()
+	while true do
+		if autoSpeed then
+			pcall(function()
+				Events.PurchaseSpeed:FireServer("cash",10)
+			end)
+		end
+		task.wait(1)
+	end
+end)
+
+-- Auto Carry
+task.spawn(function()
+	while true do
+		if autoCarry then
+			for i=1,6 do
+				pcall(function()
+					Events.PurchaseCarry:FireServer(i)
+				end)
+				task.wait(0.2)
+			end
+		end
+		task.wait(2)
+	end
+end)
+
+-- Auto Destroy Drops
+task.spawn(function()
+	while true do
+		if autoDestroy then
+			local dropped = ws:FindFirstChild("Dropped")
+			if dropped then
+				for _,v in pairs(dropped:GetChildren()) do
+					v:Destroy()
+				end
+			end
+		end
+		task.wait(0.5)
+	end
+end)
+
+-- Auto Pickup Brainrot
+task.spawn(function()
+	while true do
+		if autoPickup then
+			local char = player.Character
+			if char and char:FindFirstChild("HumanoidRootPart") then
+				for _,v in pairs(ws:GetDescendants()) do
+					if v.Name == "Brainrot" and v:IsA("BasePart") then
+						char.HumanoidRootPart.CFrame = v.CFrame
+						task.wait(0.1)
+					end
+				end
+			end
+		end
+		task.wait(1)
+	end
+end)
+
+--------------------------------------------------
+-- GUI 2 TELEPORT + VIP
+
+local gui2 = Instance.new("ScreenGui", game.CoreGui)
+gui2.Name = "TeleportGUI"
+
+local frame2 = Instance.new("Frame", gui2)
+frame2.Size = UDim2.new(0,200,0,320)
+frame2.Position = UDim2.new(0.25,0,0.2,0)
+frame2.BackgroundColor3 = Color3.fromRGB(30,30,30)
+frame2.Active = true
+frame2.Draggable = true
+
+local scroll2 = Instance.new("ScrollingFrame", frame2)
+scroll2.Size = UDim2.new(1,0,1,0)
+scroll2.CanvasSize = UDim2.new(0,0,0,450)
+scroll2.ScrollBarThickness = 4
+scroll2.BackgroundTransparency = 1
+
+local title2 = Instance.new("TextLabel", scroll2)
+title2.Size = UDim2.new(1,0,0,30)
+title2.Text = "TELEPORT PANEL"
+title2.TextColor3 = Color3.new(1,1,1)
+title2.BackgroundTransparency = 1
+
+local rarities = {"Common","Uncommon","Rare","Epic","Legendary","Mythical","Infinity","Divine","Astral","Cosmic","Transcendent"}
+local spawnerFolder = ws:WaitForChild("ItemSpawners")
+local yy = 30
+
+local function TeleportTo(name)
+	local char = player.Character or player.CharacterAdded:Wait()
+	local hrp = char:WaitForChild("HumanoidRootPart")
+	local target = spawnerFolder:FindFirstChild(name, true)
+
+	if target and target:IsA("Model") then
+		target = target.PrimaryPart or target:FindFirstChildWhichIsA("BasePart")
+	end
+	if target then
+		hrp.CFrame = target.CFrame + Vector3.new(0,5,0)
+	end
+end
+
+for _,name in ipairs(rarities) do
+	local b = Instance.new("TextButton", scroll2)
+	b.Size = UDim2.new(1,-10,0,25)
+	b.Position = UDim2.new(0,5,0,yy)
+	b.Text = name
+	b.BackgroundColor3 = Color3.fromRGB(60,60,60)
+	b.TextColor3 = Color3.new(1,1,1)
+	yy = yy + 28
+	b.MouseButton1Click:Connect(function()
+		TeleportTo(name)
+	end)
+end
+
+-- TELEPORT BASE
+local baseBtn = Instance.new("TextButton", scroll2)
+baseBtn.Size = UDim2.new(1,-10,0,28)
+baseBtn.Position = UDim2.new(0,5,0,yy)
+baseBtn.Text = "Teleport BASE"
+baseBtn.BackgroundColor3 = Color3.fromRGB(0,100,150)
+baseBtn.TextColor3 = Color3.new(1,1,1)
+yy = yy + 32
+
+baseBtn.MouseButton1Click:Connect(function()
+	local char = player.Character or player.CharacterAdded:Wait()
+	local hrp = char:WaitForChild("HumanoidRootPart")
+	local spawn = ws:FindFirstChild("SpawnLocation", true)
+	if spawn then
+		hrp.CFrame = spawn.CFrame + Vector3.new(0,3,0)
+	end
+end)
+
+-- UNLOCK VIP
+local vipBtn = Instance.new("TextButton", scroll2)
+vipBtn.Size = UDim2.new(1,-10,0,28)
+vipBtn.Position = UDim2.new(0,5,0,yy)
+vipBtn.Text = "UNLOCK VIP"
+vipBtn.BackgroundColor3 = Color3.fromRGB(150,0,0)
+vipBtn.TextColor3 = Color3.new(1,1,1)
+
+vipBtn.MouseButton1Click:Connect(function()
+	for _,v in pairs(ws:GetDescendants()) do
+		if string.find(v.Name:lower(),"vip") then
+			pcall(function() v:Destroy() end)
+		end
+	end
+end)
+
+--------------------------------------------------
+print("✅ CLIMB STAIRCASE FOR BRAINROT LOADED")
+print("Credits: Noah Nabas")
